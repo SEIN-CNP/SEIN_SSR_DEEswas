@@ -25,6 +25,8 @@ subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.
 %% load excel with sleep spindle characteristics for each subject
 
 dataBase = struct();
+karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
+karakters = karakteristieken.Karakteristieken
 
 for nSubj = 1:size(subSelect,1)
     
@@ -32,39 +34,59 @@ for nSubj = 1:size(subSelect,1)
     dataBase(nSubj).sex = subSelect.geslacht{nSubj};
     dataBase(nSubj).age = subSelect.("leeftijd tijdens EEG")(nSubj);
 
-    filename1 = fullfile(myDataPath.proj_dirinput,'patientexcel_SSRdeeSWAS.xlsx');
+    filename1 = fullfile(myDataPath.proj_dirinput,'patientexcel_deeSWAS(dummy).xlsx');
     sheetName1 = subSelect.onderzoeksnummer{nSubj};
     tmpCharacteristics = readtable(filename1, 'Sheet', sheetName1, 'VariableNamingRule','preserve');
+<<<<<<< Updated upstream
     dataBase(nSubj).SRrate = tmpCharacteristics.SRrate;
     dataBase(nSubj).IQ = tmpCharacteristics.IQ;
     dataBase(nSubj).SWI = tmpCharacteristics.SWI;
     dataBase(nSubj).intensity = tmpCharacteristics.Intensity;
     
+=======
+    for i=1:length(karakters)
+        naamkarakteristiek1 = karakters{i};
+        dataBase(nSubj).(naamkarakteristiek1) = tmpCharacteristics.(naamkarakteristiek1);
+    end
+>>>>>>> Stashed changes
 end
 
 %% good luck with writing first analysis :)
 
 
 % begin analyse
+<<<<<<< Updated upstream
 IQ=[dataBase.IQ];
 karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
 karakters = karakteristieken.Karakteristieken;
 karakters(strcmp(karakters, 'IQ')) = [];
+=======
+IQ_T1=[dataBase.IQ_T1];
+karakters(strcmp(karakters, 'IQ_T1')) = [];
+>>>>>>> Stashed changes
 for i=1:length(karakters)
     naamkarakteristiek = karakters{i};
     waardes = [dataBase.(naamkarakteristiek)];
-    [RHO, PVAL] = corr(waardes', IQ', 'Type', 'Spearman', 'Rows', 'complete');
+    [RHO, PVAL] = corr(waardes', IQ_T1', 'Type', 'Spearman', 'Rows', 'complete');
 
     % Plot maken
     figure;
-    scatter(waardes, IQ, 'filled');
+    scatter(waardes, IQ_T1, 'filled');
     xlabel(naamkarakteristiek, 'Interpreter', 'none');
-    ylabel('IQ');
+    ylabel('IQ_T1');
     title(sprintf('Spearman correlatie met %s: R = %.4f, p = %.4f', naamkarakteristiek, RHO, PVAL));
     grid on;
 end
 
+<<<<<<< Updated upstream
 %% test test test !!
+=======
+
+
+% dit is nog niet af, het is ons opzetje
+% we moeten nog even alle T1 apart gaan doen van T2 en T3 
+
+>>>>>>> Stashed changes
 
 
 
