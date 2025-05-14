@@ -48,7 +48,7 @@ end
 % begin analyse
 IQ=[dataBase.IQ];
 karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
-karakters = karakteristieken.Karakteristieken
+karakters = karakteristieken.Karakteristieken;
 karakters(strcmp(karakters, 'IQ')) = [];
 for i=1:length(karakters)
     naamkarakteristiek = karakters{i};
