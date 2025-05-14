@@ -64,46 +64,6 @@ for i=1:length(karakters)
     grid on;
 end
 
-
-%% dit was eerst deel van analyse, maar hierboven sneller
-% 
-% SWI=[dataBase.SWI];
-% [RHO,PVAL]=corr(SWI',IQ','Type','Spearman');
-% 
-% figure;
-% scatter(SWI, IQ, 'filled');
-% xlabel('SWI');
-% ylabel('IQ');
-% title(sprintf('Spearman correlatie: R = %.4f, p = %.4f', RHO, PVAL));
-% grid on;
-% 
-% 
-% Intensity=[dataBase.intensity];
-% [RHO1,PVAL1]=corr(Intensity',IQ','Type','Spearman');
-% 
-% figure;
-% scatter(Intensity, IQ, 'filled');
-% xlabel('Intensity');
-% ylabel('IQ');
-% title(sprintf('Spearman correlatie: R = %.4f, p = %.4f', RHO1, PVAL1));
-% grid on;
-% 
-% SRrate=[dataBase.SRrate];
-% [RHO2,PVAL2]=corr(SRrate',IQ','Type','Spearman');
-% 
-% figure;
-% scatter(SRrate, IQ, 'filled');
-% xlabel('SRrate');
-% ylabel('IQ');
-% title(sprintf('Spearman correlatie: R = %.4f, p = %.4f', RHO2, PVAL2));
-% grid on;
-% 
-% %rho = SWI vs IQ
-% %rho1 = intensity vs IQ
-% %rho2 = SRrate vs IQ
-% %rho3 = 
-
-
 %% test test test !!
 
 
