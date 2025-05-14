@@ -35,10 +35,10 @@ for nSubj = 1:size(subSelect,1)
     filename1 = fullfile(myDataPath.proj_dirinput,'patientexcel_SSRdeeSWAS.xlsx');
     sheetName1 = subSelect.onderzoeksnummer{nSubj};
     tmpCharacteristics = readtable(filename1, 'Sheet', sheetName1, 'VariableNamingRule','preserve');
-    dataBase(nSubj).SRrate = tmpCharacteristics.SRrate
-    dataBase(nSubj).IQ = tmpCharacteristics.IQ
-    dataBase(nSubj).SWI = tmpCharacteristics.SWI
-    dataBase(nSubj).intensity = tmpCharacteristics.Intensity
+    dataBase(nSubj).SRrate = tmpCharacteristics.SRrate;
+    dataBase(nSubj).IQ = tmpCharacteristics.IQ;
+    dataBase(nSubj).SWI = tmpCharacteristics.SWI;
+    dataBase(nSubj).intensity = tmpCharacteristics.Intensity;
     
 end
 
@@ -48,7 +48,7 @@ end
 % begin analyse
 IQ=[dataBase.IQ];
 karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
-karakters = karakteristieken.Karakteristieken
+karakters = karakteristieken.Karakteristieken;
 karakters(strcmp(karakters, 'IQ')) = [];
 for i=1:length(karakters)
     naamkarakteristiek = karakters{i};
@@ -102,6 +102,9 @@ end
 % %rho1 = intensity vs IQ
 % %rho2 = SRrate vs IQ
 % %rho3 = 
+
+
+%% test test test !!
 
 
 
