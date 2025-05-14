@@ -35,10 +35,10 @@ for nSubj = 1:size(subSelect,1)
     filename1 = fullfile(myDataPath.proj_dirinput,'patientexcel_SSRdeeSWAS.xlsx');
     sheetName1 = subSelect.onderzoeksnummer{nSubj};
     tmpCharacteristics = readtable(filename1, 'Sheet', sheetName1, 'VariableNamingRule','preserve');
-    dataBase(nSubj).SRrate = tmpCharacteristics.SRrate
-    dataBase(nSubj).IQ = tmpCharacteristics.IQ
-    dataBase(nSubj).SWI = tmpCharacteristics.SWI
-    dataBase(nSubj).intensity = tmpCharacteristics.Intensity
+    dataBase(nSubj).SRrate = tmpCharacteristics.SRrate;
+    dataBase(nSubj).IQ = tmpCharacteristics.IQ;
+    dataBase(nSubj).SWI = tmpCharacteristics.SWI;
+    dataBase(nSubj).intensity = tmpCharacteristics.Intensity;
     
 end
 
