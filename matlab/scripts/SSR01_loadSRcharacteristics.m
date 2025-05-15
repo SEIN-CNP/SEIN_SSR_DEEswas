@@ -26,7 +26,7 @@ subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.
 
 dataBase = struct();
 karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
-karakters = karakteristieken.Karakteristieken
+karakters = karakteristieken.Karakteristieken;
 for nSubj = 1:size(subSelect,1)
     
     dataBase(nSubj).subj = subSelect.onderzoeksnummer{nSubj};
@@ -45,12 +45,14 @@ end
 % begin analyse
 
 tijdstippen = {'T1', 'T2', 'T3'};
+%momenten = {'begin', 'eind'};
 for t = 1:length(tijdstippen)
     tijd = tijdstippen{t};
     IQ_tijd = ['IQ_' tijd];
     IQ = [dataBase.(IQ_tijd)];
     karakters_t = karakters(endsWith(karakters, ['_' tijd]));
     karakters_t(strcmp(karakters_t, IQ_tijd)) = [];
+    %karakters_t(strcmp(karakters_t, )
     for i = 1:length(karakters_t)
         naamkarakteristiek = karakters_t{i};
         waardes = [dataBase.(naamkarakteristiek)];
@@ -63,13 +65,25 @@ for t = 1:length(tijdstippen)
         grid on;
     end
 end
-   
+
 % wat we hier doen is de karakteristieken inladen en ook vervolgens deze
 % correleren met de IQ van die tijd
 % eerste stukje is alles inladen
 % tweede stukje is spearman correlatie + meteen een leuk grafiekje!
 
 
+%% frequenties ofzo
+
+% for t=1:length(tijdstippen)
+%     tijd = tijdstippen{t};
+%     IQ_tijd = ['IQ_'tijd]
+%     IQ = [dataBase.(IQ_tijd)]
+%     gemiddelde_frequentie_tijd = []
+% Gemiddelde_frequentie = mean(Frequenties.knfDb00011);
+% FastSpindles = Frequenties.knfDb00011(Frequenties.knfDb00011 > 12);
+% aantal = numel(FastSpindles);
+% 
+% 
 
 
 
