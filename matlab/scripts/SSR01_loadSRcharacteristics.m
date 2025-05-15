@@ -27,6 +27,7 @@ subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.
 dataBase = struct();
 karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
 karakters = karakteristieken.Karakteristieken;
+
 for nSubj = 1:size(subSelect,1)
     
     dataBase(nSubj).subj = subSelect.onderzoeksnummer{nSubj};
@@ -35,6 +36,7 @@ for nSubj = 1:size(subSelect,1)
     filename1 = fullfile(myDataPath.proj_dirinput,'patientexcel_deeSWAS(dummy).xlsx');
     sheetName1 = subSelect.onderzoeksnummer{nSubj};
     tmpCharacteristics = readtable(filename1, 'Sheet', sheetName1, 'VariableNamingRule','preserve');
+   
     for i=1:length(karakters)
         naamkarakteristiek1 = karakters{i};
         dataBase(nSubj).(naamkarakteristiek1) = tmpCharacteristics.(naamkarakteristiek1);
@@ -43,28 +45,46 @@ end
 
 %% good luck with writing first analysis :)
 % begin analyse
+%% 
 
 tijdstippen = {'T1', 'T2', 'T3'};
-%momenten = {'begin', 'eind'};
+
+tabel_tijdstip = {};
+tabel_karakteristiek = {};
+tabel_rho = [];
+tabel_p = [];
+
 for t = 1:length(tijdstippen)
     tijd = tijdstippen{t};
     IQ_tijd = ['IQ_' tijd];
     IQ = [dataBase.(IQ_tijd)];
+
     karakters_t = karakters(endsWith(karakters, ['_' tijd]));
     karakters_t(strcmp(karakters_t, IQ_tijd)) = [];
-    %karakters_t(strcmp(karakters_t, )
+
     for i = 1:length(karakters_t)
         naamkarakteristiek = karakters_t{i};
         waardes = [dataBase.(naamkarakteristiek)];
+
         [RHO, PVAL] = corr(waardes', IQ', 'Type', 'Spearman', 'Rows', 'complete');
-        figure;
-        scatter(waardes, IQ, 'filled');
-        xlabel(naamkarakteristiek, 'Interpreter', 'none');
-        ylabel(IQ_tijd);
-        title(sprintf('Spearman correlatie (%s) met %s: R = %.4f, p = %.4f', tijd, naamkarakteristiek, RHO, PVAL));
-        grid on;
+
+        tabel_tijdstip{end+1,1} = tijd;
+        tabel_karakteristiek{end+1,1} = naamkarakteristiek;
+        tabel_rho(end+1,1) = RHO;
+        tabel_p(end+1,1) = PVAL;
+
+        %figure;
+        %scatter(waardes, IQ, 'filled');
+        %xlabel(naamkarakteristiek, 'Interpreter', 'none');
+        %ylabel(IQ_tijd);
+        %title(sprintf('Spearman correlatie (%s) met %s: R = %.4f, p = %.4f', tijd, naamkarakteristiek, RHO, PVAL));
+        %grid on;
     end
 end
+
+% Maak de uiteindelijke tabel
+Spearman_tabel = table(tabel_tijdstip, tabel_karakteristiek, tabel_rho, tabel_p, ...
+    'VariableNames', {'Tijdstip', 'Karakteristiek', 'Rho', 'PValue'});
 
 % wat we hier doen is de karakteristieken inladen en ook vervolgens deze
 % correleren met de IQ van die tijd
