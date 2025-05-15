@@ -82,7 +82,6 @@ for t = 1:length(tijdstippen)
     end
 end
 
-% Maak de uiteindelijke tabel
 Spearman_tabel = table(tabel_tijdstip, tabel_karakteristiek, tabel_rho, tabel_p, ...
     'VariableNames', {'Tijdstip', 'Karakteristiek', 'Rho', 'PValue'});
 
