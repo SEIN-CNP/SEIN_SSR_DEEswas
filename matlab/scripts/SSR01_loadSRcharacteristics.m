@@ -26,69 +26,64 @@ subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.
 
 dataBase = struct();
 karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
-karakters = karakteristieken.Karakteristieken
-
+karakters = karakteristieken.Karakteristieken;
 for nSubj = 1:size(subSelect,1)
     
     dataBase(nSubj).subj = subSelect.onderzoeksnummer{nSubj};
     dataBase(nSubj).sex = subSelect.geslacht{nSubj};
     dataBase(nSubj).age = subSelect.("leeftijd tijdens EEG")(nSubj);
-
     filename1 = fullfile(myDataPath.proj_dirinput,'patientexcel_deeSWAS(dummy).xlsx');
     sheetName1 = subSelect.onderzoeksnummer{nSubj};
     tmpCharacteristics = readtable(filename1, 'Sheet', sheetName1, 'VariableNamingRule','preserve');
-<<<<<<< Updated upstream
-    dataBase(nSubj).SRrate = tmpCharacteristics.SRrate;
-    dataBase(nSubj).IQ = tmpCharacteristics.IQ;
-    dataBase(nSubj).SWI = tmpCharacteristics.SWI;
-    dataBase(nSubj).intensity = tmpCharacteristics.Intensity;
-    
-=======
     for i=1:length(karakters)
         naamkarakteristiek1 = karakters{i};
         dataBase(nSubj).(naamkarakteristiek1) = tmpCharacteristics.(naamkarakteristiek1);
     end
->>>>>>> Stashed changes
 end
 
 %% good luck with writing first analysis :)
-
-
 % begin analyse
-<<<<<<< Updated upstream
-IQ=[dataBase.IQ];
-karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
-karakters = karakteristieken.Karakteristieken;
-karakters(strcmp(karakters, 'IQ')) = [];
-=======
-IQ_T1=[dataBase.IQ_T1];
-karakters(strcmp(karakters, 'IQ_T1')) = [];
->>>>>>> Stashed changes
-for i=1:length(karakters)
-    naamkarakteristiek = karakters{i};
-    waardes = [dataBase.(naamkarakteristiek)];
-    [RHO, PVAL] = corr(waardes', IQ_T1', 'Type', 'Spearman', 'Rows', 'complete');
 
-    % Plot maken
-    figure;
-    scatter(waardes, IQ_T1, 'filled');
-    xlabel(naamkarakteristiek, 'Interpreter', 'none');
-    ylabel('IQ_T1');
-    title(sprintf('Spearman correlatie met %s: R = %.4f, p = %.4f', naamkarakteristiek, RHO, PVAL));
-    grid on;
+tijdstippen = {'T1', 'T2', 'T3'};
+%momenten = {'begin', 'eind'};
+for t = 1:length(tijdstippen)
+    tijd = tijdstippen{t};
+    IQ_tijd = ['IQ_' tijd];
+    IQ = [dataBase.(IQ_tijd)];
+    karakters_t = karakters(endsWith(karakters, ['_' tijd]));
+    karakters_t(strcmp(karakters_t, IQ_tijd)) = [];
+    %karakters_t(strcmp(karakters_t, )
+    for i = 1:length(karakters_t)
+        naamkarakteristiek = karakters_t{i};
+        waardes = [dataBase.(naamkarakteristiek)];
+        [RHO, PVAL] = corr(waardes', IQ', 'Type', 'Spearman', 'Rows', 'complete');
+        figure;
+        scatter(waardes, IQ, 'filled');
+        xlabel(naamkarakteristiek, 'Interpreter', 'none');
+        ylabel(IQ_tijd);
+        title(sprintf('Spearman correlatie (%s) met %s: R = %.4f, p = %.4f', tijd, naamkarakteristiek, RHO, PVAL));
+        grid on;
+    end
 end
 
-<<<<<<< Updated upstream
-%% test test test !!
-=======
+% wat we hier doen is de karakteristieken inladen en ook vervolgens deze
+% correleren met de IQ van die tijd
+% eerste stukje is alles inladen
+% tweede stukje is spearman correlatie + meteen een leuk grafiekje!
 
 
-% dit is nog niet af, het is ons opzetje
-% we moeten nog even alle T1 apart gaan doen van T2 en T3 
+%% frequenties ofzo
 
->>>>>>> Stashed changes
-
-
+% for t=1:length(tijdstippen)
+%     tijd = tijdstippen{t};
+%     IQ_tijd = ['IQ_'tijd]
+%     IQ = [dataBase.(IQ_tijd)]
+%     gemiddelde_frequentie_tijd = []
+% Gemiddelde_frequentie = mean(Frequenties.knfDb00011);
+% FastSpindles = Frequenties.knfDb00011(Frequenties.knfDb00011 > 12);
+% aantal = numel(FastSpindles);
+% 
+% 
 
 
 
