@@ -25,8 +25,8 @@ subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.
 %% load excel with sleep spindle characteristics for each subject
 
 dataBase = struct();
-karakteristieken = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
-karakters = karakteristieken.Karakteristieken;
+characteristics = readtable(fullfile(myDataPath.proj_dirinput,'karakteristieken.xlsx'),'VariableNamingRule','preserve');
+quantities = characteristics.Karakteristieken;
 
 for nSubj = 1:size(subSelect,1)
     
@@ -37,9 +37,9 @@ for nSubj = 1:size(subSelect,1)
     sheetName1 = subSelect.onderzoeksnummer{nSubj};
     tmpCharacteristics = readtable(filename1, 'Sheet', sheetName1, 'VariableNamingRule','preserve');
    
-    for i=1:length(karakters)
-        naamkarakteristiek1 = karakters{i};
-        dataBase(nSubj).(naamkarakteristiek1) = tmpCharacteristics.(naamkarakteristiek1);
+    for i=1:length(quantities)
+        name_characteristic1 = quantities{i};
+        dataBase(nSubj).(name_characteristic1) = tmpCharacteristics.(name_characteristic1);
     end
 end
 
@@ -47,48 +47,48 @@ end
 % begin analyse
 %% 
 
-tijdstippen = {'T1', 'T2', 'T3'};
+timestamps = {'T1', 'T2', 'T3'};
 
-tabel_tijdstip = {};
-tabel_karakteristiek = {};
-tabel_rho = [];
-tabel_p = [];
+table_timestamp = {};
+table_characteristic = {};
+table_rho = [];
+table_p = [];
 
-for t = 1:length(tijdstippen)
-    tijd = tijdstippen{t};
-    IQ_tijd = ['IQ_' tijd];
-    IQ = [dataBase.(IQ_tijd)];
+for t = 1:length(timestamps)
+    time = timestamps{t};
+    IQ_time = ['IQ_' time];
+    IQ = [dataBase.(IQ_time)];
 
-    karakters_t = karakters(endsWith(karakters, ['_' tijd]));
-    karakters_t(strcmp(karakters_t, IQ_tijd)) = [];
+    characters_t = quantities(endsWith(quantities, ['_' time]));
+    characters_t(strcmp(characters_t, IQ_time)) = [];
 
-    for i = 1:length(karakters_t)
-        naamkarakteristiek = karakters_t{i};
-        waardes = [dataBase.(naamkarakteristiek)];
+    for i = 1:length(characters_t)
+        name_characteristic = characters_t{i};
+        values = [dataBase.(name_characteristic)];
 
-        [RHO, PVAL] = corr(waardes', IQ', 'Type', 'Spearman', 'Rows', 'complete');
+        [RHO, PVAL] = corr(values', IQ', 'Type', 'Spearman', 'Rows', 'complete');
 
-        tabel_tijdstip{end+1,1} = tijd;
-        tabel_karakteristiek{end+1,1} = naamkarakteristiek;
-        tabel_rho(end+1,1) = RHO;
-        tabel_p(end+1,1) = PVAL;
+        table_timestamp{end+1,1} = time;
+        table_characteristic{end+1,1} = name_characteristic;
+        table_rho(end+1,1) = RHO;
+        table_p(end+1,1) = PVAL;
 
            figure(t) 
-           sgtitle(['Scatterplots voor tijdstip: ' tijd])
-           
+           sgtitle(['Scatterplots for timestamp: ' time])
+
         if i <= 15
             subplot(3,5,i);
-            scatter(waardes, IQ, 'filled');
-            xlabel(naamkarakteristiek, 'Interpreter', 'none');
-            ylabel(IQ_tijd);
-            title(sprintf('Spearman correlatie (%s) met %s: R = %.3f, p = %.3f', tijd, naamkarakteristiek, RHO, PVAL));
+            scatter(values, IQ, 'filled');
+            xlabel(name_characteristic, 'Interpreter', 'none');
+            ylabel(IQ_time);
+            title(sprintf('Spearman correlation (%s) with %s: R = %.3f, p = %.3f', time, name_characteristic, RHO, PVAL));
             grid on;
         end 
     end
 end
 
-Spearman_tabel = table(tabel_tijdstip, tabel_karakteristiek, tabel_rho, tabel_p, ...
-    'VariableNames', {'Tijdstip', 'Karakteristiek', 'Rho', 'PValue'});
+Spearman_table = table(table_timestamp, table_characteristic, table_rho, table_p, ...
+    'VariableNames', {'Time', 'Characteristic', 'Rho', 'PValue'});
 
 % wat we hier doen is de karakteristieken inladen en ook vervolgens deze
 % correleren met de IQ van die tijd
