@@ -73,17 +73,14 @@ for t = 1:length(timestamps)
         table_rho(end+1,1) = RHO;
         table_p(end+1,1) = PVAL;
 
-           figure(t) 
-           sgtitle(['Scatterplots for timestamp: ' time])
-
-        if i <= 15
-            subplot(3,5,i);
-            scatter(values, IQ, 'filled');
-            xlabel(name_characteristic, 'Interpreter', 'none');
-            ylabel(IQ_time);
-            title(sprintf('Spearman correlation (%s) with %s: R = %.3f, p = %.3f', time, name_characteristic, RHO, PVAL));
-            grid on;
-        end 
+        figure(t) 
+        sgtitle(['Scatterplots for timestamp: ' time])
+        subplot(3,5,i);         
+        scatter(values, IQ, 'filled');
+        xlabel(name_characteristic, 'Interpreter', 'none');
+        ylabel(IQ_time);
+        title(sprintf('Spearman correlation (%s) with %s: R = %.3f, p = %.3f', time, name_characteristic, RHO, PVAL));
+        grid on;
     end
 end
 
