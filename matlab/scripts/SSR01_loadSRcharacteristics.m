@@ -73,12 +73,17 @@ for t = 1:length(tijdstippen)
         tabel_rho(end+1,1) = RHO;
         tabel_p(end+1,1) = PVAL;
 
-        %figure;
-        %scatter(waardes, IQ, 'filled');
-        %xlabel(naamkarakteristiek, 'Interpreter', 'none');
-        %ylabel(IQ_tijd);
-        %title(sprintf('Spearman correlatie (%s) met %s: R = %.4f, p = %.4f', tijd, naamkarakteristiek, RHO, PVAL));
-        %grid on;
+           figure(t) 
+           sgtitle(['Scatterplots voor tijdstip: ' tijd])
+           
+        if i <= 15
+            subplot(3,5,i);
+            scatter(waardes, IQ, 'filled');
+            xlabel(naamkarakteristiek, 'Interpreter', 'none');
+            ylabel(IQ_tijd);
+            title(sprintf('Spearman correlatie (%s) met %s: R = %.3f, p = %.3f', tijd, naamkarakteristiek, RHO, PVAL));
+            grid on;
+        end 
     end
 end
 
