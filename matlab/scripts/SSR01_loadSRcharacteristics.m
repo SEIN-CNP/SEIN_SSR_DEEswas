@@ -73,7 +73,7 @@ for t = 1:length(timestamps)
         table_rho(end+1,1) = RHO;
         table_p(end+1,1) = PVAL;
 
-        figure(t) 
+        f = figure(t) 
         sgtitle(['Scatterplots for timestamp: ' time])
         subplot(3,5,i);         
         scatter(values, IQ, 'filled');
@@ -81,6 +81,11 @@ for t = 1:length(timestamps)
         ylabel(IQ_time);
         title(sprintf('Spearman correlation (%s) with %s: R = %.3f, p = %.3f', time, name_characteristic, RHO, PVAL));
         grid on;
+
+        Saving_figures = ['figuur_' num2str(t) '.png']
+        Path_to_saving_figures = fullfile(myDataPath.figures, Saving_figures);
+        saveas(f, Path_to_saving_figures);
+
     end
 end
 
@@ -106,6 +111,15 @@ Spearman_table = table(table_timestamp, table_characteristic, table_rho, table_p
 % 
 % 
 
+%% spearmans opslaan
 
+File_saving_spearman = 'Spearman_outcome.xlsx';
+Path_to_saving_spearman = fullfile(myDataPath.proj_diroutput, File_saving_spearman);
+writetable(Spearman_table, Path_to_saving_spearman); %saves spearman in given path as an excel
 
+%% opslaan figuren
+
+%Saving_figures = 'Figures_analysis.png';
+%Path_to_saving_figures = fullfile(myDataPath.figures, Saving_figures);
+%saveas(f, Path_to_saving_figures);
 
