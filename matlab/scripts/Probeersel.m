@@ -30,10 +30,10 @@ for nSubj = 1:size(subSelect,1)
     dataBase(nSubj).age = subSelect.("leeftijd tijdens EEG")(nSubj);
     
     sheetSubj = subSelect.onderzoeksnummer{nSubj};
-    tmpCharacteristics = readtable(filename, 'Sheet', sheetSubj, 'VariableNamingRule','preserve');
+    tmpCharacteristics = readtable(filename, 'Sheet', sheetSubj, 'VariableNamingRule','preserve'); %This line reads a table from an Excel file into the variable tmpCharacteristics
     
-    characteristics = tmpCharacteristics{:,1};
-    timePoints = tmpCharacteristics.Properties.VariableNames(2:end);
+    characteristics = tmpCharacteristics{:,1}; %extracts all rows from the first column from tmpCharacteristics
+    timePoints = tmpCharacteristics.Properties.VariableNames(2:end); %this extracts the timepoints (T1, T2, etc.), starting from the second column till the end
 
    for nChar = 1:length(characteristics)
        name_characteristic = characteristics{nChar};
@@ -53,26 +53,27 @@ table_characteristic = {};
 table_rho = [];
 table_p = [];
 
+% runs the timepoints for all the timepoints with a value for IQ
 for t = 1:length(timePoints)
     time = timePoints{t};
     IQ_field = ['IQ_' time];
 
-    % Check of veld bestaat
-    if ~isfield(dataBase, IQ_field)
-        warning(['Veld ' IQ_field ' bestaat niet in dataBase.']);
-        continue
-    end
+    % Checks if field exists
+    % if ~isfield(dataBase, IQ_field)
+    %     warning(['Veld ' IQ_field ' bestaat niet in dataBase.']);
+    %     continue
+    % end
 
     IQ = [dataBase.(IQ_field)];
 
-    % Haal alle veldnamen uit dataBase
+    % Gets all fieldnames from dataBase
     allFields = fieldnames(dataBase);
-
-    % Zoek karakteristieken met _T1, _T2, ...
-    fields_at_time = allFields(endsWith(allFields, ['_' time]));
+     
+    % Finds characteristics for different timepoints (_T1, _T2, etc.)
+    fields_at_time = allFields(endsWith(allFields, ['_' time]));  
     
-    % Sluit IQ zelf uit
-    characters_t = setdiff(fields_at_time, {IQ_field});
+    % Excludes IQ
+    characters_t = setdiff(fields_at_time, {IQ_field}); % returns the elements in fields_at_time that are not in IQ_field
 
     f = figure(t)
     sgtitle(['Spearman correlations for timestamp: ' time])
@@ -96,27 +97,27 @@ for t = 1:length(timePoints)
         grid on;
     end
 
-    % Opslaan na de hele figuur gevuld is
-    %in eps:
+    % Saving figures...
+    %as eps:
     Saving_figures_eps = ['figuur_' time '.eps'];
     Path_to_saving_figures_eps = fullfile(myDataPath.figures, Saving_figures_eps);
     print('-vector','-depsc', Path_to_saving_figures_eps);
 
-    %in pdf:
+    %as pdf:
     %Saving_figures_pdf = ['figuur_' time '.pdf'];
     %Path_to_saving_figures_pdf = fullfile(myDataPath.figures, Saving_figures_pdf);
     %print('-vector','-dpdf', Path_to_saving_figures_pdf);
 
-    %in png:
+    %as png:
     Saving_figures_png = ['figuur_' time '.png'];
     Path_to_saving_figures_png = fullfile(myDataPath.figures, Saving_figures_png);
     saveas(gcf, Path_to_saving_figures_png);
     
 end
 
-% Maak tabel van de resultaten
+%% Saving Spearman results
 Spearman_table = table(table_timestamp, table_characteristic, table_rho, table_p, ...
-   'VariableNames', {'Time', 'Characteristic', 'Rho', 'PValue'});
+   'VariableNames', {'Time', 'Characteristic', 'Rho', 'PValue'}); % Makes table from spearman results
 
 File_saving_spearman = 'Spearman_outcome.xlsx';
 Path_to_saving_spearman = fullfile(myDataPath.proj_diroutput, File_saving_spearman);
