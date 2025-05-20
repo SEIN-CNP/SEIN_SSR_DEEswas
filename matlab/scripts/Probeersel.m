@@ -45,62 +45,16 @@ for nSubj = 1:size(subSelect,1)
       end
    end
 end
-%% 
 
- timestamps = {'T1', 'T2', 'T3'};
- 
- table_timestamp = {};
- table_characteristic = {};
- table_rho = [];
- table_p = [];
- 
- for t = 1:length(timestamps)
-     time = timestamps{t};
-     IQ_time = ['IQ_' time];
-     IQ = [dataBase.(IQ_time)];
- 
-     characters_t = characteristics(endsWith(characteristics, ['_' time]));
-     characters_t(strcmp(characters_t, IQ_time)) = [];
- 
-     for i = 1:length(characters_t)
-         name_characteristic = characters_t{i};
-         values = [dataBase.(name_characteristic)];
- 
-         [RHO, PVAL] = corr(values', IQ', 'Type', 'Spearman', 'Rows', 'complete');
- 
-         table_timestamp{end+1,1} = time;
-         table_characteristic{end+1,1} = name_characteristic;
-         table_rho(end+1,1) = RHO;
-         table_p(end+1,1) = PVAL;
- 
-         f = figure(t) 
-         sgtitle(['Spearman correlations for timestamp: ' time])
-         subplot(2,3,i);         
-         scatter(values, IQ, 'filled');
-         xlabel(name_characteristic, 'Interpreter', 'none');
-         ylabel(IQ_time);
-         title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
-         grid on;
- 
-         Saving_figures = ['figuur_' num2str(t) '.png']
-         Path_to_saving_figures = fullfile(myDataPath.figures, Saving_figures);
-         saveas(f, Path_to_saving_figures);
- 
-     end
- end
- 
- Spearman_table = table(table_timestamp, table_characteristic, table_rho, table_p, ...
-   'VariableNames', {'Time', 'Characteristic', 'Rho', 'PValue'});
-%% 
-timestamps = {'T1', 'T2', 'T3'};
+%%
 
 table_timestamp = {};
 table_characteristic = {};
 table_rho = [];
 table_p = [];
 
-for t = 1:length(timestamps)
-    time = timestamps{t};
+for t = 1:length(timePoints)
+    time = timePoints{t};
     IQ_field = ['IQ_' time];
 
     % Check of veld bestaat
@@ -120,22 +74,22 @@ for t = 1:length(timestamps)
     % Sluit IQ zelf uit
     characters_t = setdiff(fields_at_time, {IQ_field});
 
-    figure(t)
+    f = figure(t)
     sgtitle(['Spearman correlations for timestamp: ' time])
 
-    for i = 1:length(characters_t)
-        name_characteristic = characters_t{i};
-        values = [dataBase.(name_characteristic)];
+    for nChar = 1:length(characters_t)
+        name_characteristic = characters_t{nChar};
+        characteristics_values = [dataBase.(name_characteristic)];
 
-        [RHO, PVAL] = corr(values', IQ', 'Type', 'Spearman', 'Rows', 'complete');
+        [RHO, PVAL] = corr(characteristics_values', IQ', 'Type', 'Spearman', 'Rows', 'complete');
 
         table_timestamp{end+1,1} = time;
         table_characteristic{end+1,1} = name_characteristic;
         table_rho(end+1,1) = RHO;
         table_p(end+1,1) = PVAL;
 
-        subplot(2,3,i);         
-        scatter(values, IQ, 'filled');
+        subplot(2,3,nChar);         
+        scatter(characteristics_values, IQ, 'filled');
         xlabel(name_characteristic, 'Interpreter', 'none');
         ylabel(IQ_field, 'Interpreter', 'none');
         title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
@@ -143,11 +97,27 @@ for t = 1:length(timestamps)
     end
 
     % Opslaan na de hele figuur gevuld is
-    Saving_figures = ['figuur_' time '.png'];
-    Path_to_saving_figures = fullfile(myDataPath.figures, Saving_figures);
-    saveas(gcf, Path_to_saving_figures);
+    %in eps:
+    Saving_figures_eps = ['figuur_' time '.eps'];
+    Path_to_saving_figures_eps = fullfile(myDataPath.figures, Saving_figures_eps);
+    print('-vector','-depsc', Path_to_saving_figures_eps);
+
+    %in pdf:
+    %Saving_figures_pdf = ['figuur_' time '.pdf'];
+    %Path_to_saving_figures_pdf = fullfile(myDataPath.figures, Saving_figures_pdf);
+    %print('-vector','-dpdf', Path_to_saving_figures_pdf);
+
+    %in png:
+    Saving_figures_png = ['figuur_' time '.png'];
+    Path_to_saving_figures_png = fullfile(myDataPath.figures, Saving_figures_png);
+    saveas(gcf, Path_to_saving_figures_png);
+    
 end
 
 % Maak tabel van de resultaten
 Spearman_table = table(table_timestamp, table_characteristic, table_rho, table_p, ...
    'VariableNames', {'Time', 'Characteristic', 'Rho', 'PValue'});
+
+File_saving_spearman = 'Spearman_outcome.xlsx';
+Path_to_saving_spearman = fullfile(myDataPath.proj_diroutput, File_saving_spearman);
+writetable(Spearman_table, Path_to_saving_spearman); %saves spearman in given path as an excel
