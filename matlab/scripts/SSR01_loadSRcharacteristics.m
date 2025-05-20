@@ -58,12 +58,6 @@ for t = 1:length(timePoints)
     time = timePoints{t};
     IQ_field = ['IQ_' time];
 
-    % Checks if field exists
-    % if ~isfield(dataBase, IQ_field)
-    %     warning(['Veld ' IQ_field ' bestaat niet in dataBase.']);
-    %     continue
-    % end
-
     IQ = [dataBase.(IQ_field)];
 
     % Gets all fieldnames from dataBase
