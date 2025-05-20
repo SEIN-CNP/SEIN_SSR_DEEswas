@@ -116,18 +116,17 @@ for t = 1:length(timePoints)
 end
 
 %% Saving Spearman results
-% Spearman_table = table(table_timestamp, table_characteristic, table_rho, table_p, ...
-%    'VariableNames', {'Time', 'Characteristic', 'Rho', 'PValue'}); % Makes table from spearman results
-% 
-% File_saving_spearman = 'Spearman_outcome.xlsx';
-% Path_to_saving_spearman = fullfile(myDataPath.proj_diroutput, File_saving_spearman);
-% writetable(Spearman_table, Path_to_saving_spearman); %saves spearman in given path as an excel
 
 File_saving_spearman = 'Spearman_outcome.xlsx';
 Path_to_saving_spearman = fullfile(myDataPath.proj_diroutput, File_saving_spearman);
 Spearman_table = table(table_characteristic, table_rho, table_p, ...
-    'VariableNames',{'Characteristic', 'Rho','PValue' });
+    'VariableNames',{'Characteristic', 'Rho','PValue' }); % Makes table from spearman results
 for sp = 1:length(timePoints)
     sheetName = timePoints{sp};
-    writetable(Spearman_table, Path_to_saving_spearman, "Sheet", sheetName); %saves spearman in given path as an excel
+    rows_for_each_timepoint = endsWith(Spearman_table.Characteristic, ['_' sheetName]);
+    table_for_each_timepoint = Spearman_table(rows_for_each_timepoint, :);
+
+    % Saving spearman outcomes in different sheet for each timepoint (T1, T2, etc.)
+    writetable(table_for_each_timepoint, Path_to_saving_spearman, "Sheet", sheetName); %saves spearman in given path as an excel
+    
 end
