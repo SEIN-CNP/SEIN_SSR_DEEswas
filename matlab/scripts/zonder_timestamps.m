@@ -47,78 +47,58 @@ end
 
 %%
 
-table_timestamp = {};
 table_characteristic = {};
 table_rho = [];
 table_p = [];
 
-% runs the timepoints for all the timepoints with a value for IQ
-for t = 1:length(timePoints)
-    time = timePoints{t};
-    IQ_field = ['IQ_' time];
-    IQ = [dataBase.(IQ_field)];
+f = figure;
+sgtitle('Spearman correlation');
 
-    % Gets all fieldnames from dataBase
-    allFields = fieldnames(dataBase);
-     
-    % Finds characteristics for different timepoints (_T1, _T2, etc.)
-    fields_at_time = allFields(endsWith(allFields, ['_' time]));  
-    
-    % Excludes IQ
-    characters_t = setdiff(fields_at_time, {IQ_field}); % returns the elements in fields_at_time that are not in IQ_field
+% to get all characteristics without IQ
+all_characteristics = setdiff(characteristics, {'IQ'});
 
-    f = figure(t)
-    sgtitle(['Spearman correlations for timestamp: ' time])
+for nChar = 1:length(all_characteristics)
+    char_name = all_characteristics{nChar};
 
-    for nChar = 1:length(characters_t)
-        name_characteristic = characters_t{nChar};
-        characteristics_values = [dataBase.(name_characteristic)];
+    all_IQ = [];
+    all_char = [];
 
-        [RHO, PVAL] = corr(characteristics_values', IQ', 'Type', 'Spearman', 'Rows', 'complete');
+    for t = 1:length(timePoints)
+        time = timePoints{t};
+        IQ_field = ['IQ_' time];
+        char_field = [char_name '_' time];
 
-        table_timestamp{end+1,1} = time;
-        table_characteristic{end+1,1} = name_characteristic;
-        table_rho(end+1,1) = RHO;
-        table_p(end+1,1) = PVAL;
+% to only include real datapoints
+        if isfield(dataBase, IQ_field) && isfield(dataBase, char_field)
+            IQ_value = [dataBase.(IQ_field)];
+            char_value = [dataBase.(char_field)];
 
-        subplot(2,3,nChar);         
-        scatter(characteristics_values, IQ, 'filled');
-        xlabel(name_characteristic, 'Interpreter', 'none');
-        ylabel(IQ_field, 'Interpreter', 'none');
-        title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
-        grid on;
+            valid = ~isnan(IQ_value) & ~isnan(char_value);
+            all_IQ = [all_IQ, IQ_value(valid)];
+            all_char = [all_char, char_value(valid)];
+        end
     end
 
-    % Saving figures...
-    %as eps:
-    Saving_figures_eps = ['figuur_' time '.eps'];
-    Path_to_saving_figures_eps = fullfile(myDataPath.figures, Saving_figures_eps);
-    print('-vector','-depsc', Path_to_saving_figures_eps);
+    % calculate correlation
+    [RHO, PVAL] = corr(all_char', all_IQ', 'Type', 'Spearman', 'Rows', 'complete');
 
-    %as pdf:
-    %Saving_figures_pdf = ['figuur_' time '.pdf'];
-    %Path_to_saving_figures_pdf = fullfile(myDataPath.figures, Saving_figures_pdf);
-    %print('-vector','-dpdf', Path_to_saving_figures_pdf);
+    table_characteristic{end+1,1} = char_name;
+    table_rho(end+1,1) = RHO;
+    table_p(end+1,1) = PVAL;
 
-    %as png:
-    Saving_figures_png = ['figuur_' time '.png'];
-    Path_to_saving_figures_png = fullfile(myDataPath.figures, Saving_figures_png);
-    saveas(gcf, Path_to_saving_figures_png);
-    
+    subplot(2,3,nChar);
+    scatter(all_char, all_IQ, 'filled');
+    xlabel(char_name, 'Interpreter', 'none');
+    ylabel('IQ (alle tijdspunten)', 'Interpreter', 'none');
+    title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
+    grid on;
 end
 
-%% Saving Spearman results
+% saving figure
+Saving_figures_eps = 'figuur_allTimepoints.eps';
+Path_to_saving_figures_eps = fullfile(myDataPath.figures, Saving_figures_eps);
+print('-vector','-depsc', Path_to_saving_figures_eps);
 
-File_saving_spearman = 'Spearman_outcome.xlsx';
-Path_to_saving_spearman = fullfile(myDataPath.proj_diroutput, File_saving_spearman);
-Spearman_table = table(table_characteristic, table_rho, table_p, ...
-    'VariableNames',{'Characteristic', 'Rho','PValue' }); % Makes table from spearman results
-for sp = 1:length(timePoints)
-    sheetName = timePoints{sp};
-    rows_for_each_timepoint = endsWith(Spearman_table.Characteristic, ['_' sheetName]);
-    table_for_each_timepoint = Spearman_table(rows_for_each_timepoint, :);
-
-    % Saving spearman outcomes in different sheet for each timepoint (T1, T2, etc.)
-    writetable(table_for_each_timepoint, Path_to_saving_spearman, "Sheet", sheetName); %saves spearman in given path as an excel
-    
-end
+Saving_figures_png = 'figuur_allTimepoints.png';
+Path_to_saving_figures_png = fullfile(myDataPath.figures, Saving_figures_png);
+saveas(gcf, Path_to_saving_figures_png);
