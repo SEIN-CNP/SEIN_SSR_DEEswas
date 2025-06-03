@@ -19,7 +19,7 @@ myDataPath = SSR_personalDataPath();
 clear matlabFolder RepoPath rootPath 
 
 subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.xlsx'),'VariableNamingRule','preserve');
-filename = fullfile(myDataPath.proj_dirinput,'Probeersel_Excel.xlsx');
+filename = fullfile(myDataPath.proj_dirinput,'patientlist_data.xlsx');
 
 dataBase = struct();
 
@@ -78,9 +78,13 @@ for nChar = 1:length(all_characteristics)
             all_char = [all_char, char_value(valid)];
         end
     end
-
+if numel(all_IQ) >= 2 && numel(all_char) >= 2 %This makes sure all the correlations are checked and gives the spearman when there are more then 2 values for both IQ and Char
     % calculate correlation
     [RHO, PVAL] = corr(all_char', all_IQ', 'Type', 'Spearman', 'Rows', 'complete');
+else
+    RHO = NaN;
+    PVAL = NaN;
+end
 
     table_characteristic{end+1,1} = char_name;
     table_rho(end+1,1) = RHO;
