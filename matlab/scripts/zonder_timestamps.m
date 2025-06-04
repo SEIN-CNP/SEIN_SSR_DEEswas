@@ -51,8 +51,9 @@ table_characteristic = {};
 table_rho = [];
 table_p = [];
 
-f = figure;
-sgtitle('Spearman correlation');
+% You could add the two lines below if you want to use the subplot further on  
+%f = figure; 
+%sgtitle('Spearman correlation');
 
 % to get all characteristics without IQ
 all_characteristics = setdiff(characteristics, {'IQ'});
@@ -90,19 +91,74 @@ end
     table_rho(end+1,1) = RHO;
     table_p(end+1,1) = PVAL;
 
-    subplot(2,3,nChar);
-    scatter(all_char, all_IQ, 'filled');
-    xlabel(char_name, 'Interpreter', 'none');
-    ylabel('IQ (alle tijdspunten)', 'Interpreter', 'none');
-    title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
-    grid on;
+    %subplot(2,3,nChar); % If you want all plots in one figure one could use this line instead of the one below
+    figure('Name', char_name, 'NumberTitle','off'); %'off' to not get figure_number infront of the name
+    hold on;
+    %This to make sure every subjects gets a different color in the plot
+    cmap = colorcube(length(dataBase)); %Generate color per subject
+    legend_handles = [];
+    legend_labels = {};
+
+    for subjIdx = 1:length(dataBase)
+    x_vals = [];
+    y_vals = [];
+
+    for t = 1:length(timePoints)
+        time = timePoints{t};
+        IQ_field = ['IQ_' time];
+        char_field = [char_name '_' time];
+
+        if isfield(dataBase(subjIdx), IQ_field) && isfield(dataBase(subjIdx), char_field)
+            IQ_val = dataBase(subjIdx).(IQ_field);
+            char_val = dataBase(subjIdx).(char_field);
+
+            if isscalar(IQ_val) && isscalar(char_val) && ~isnan(IQ_val) && ~isnan(char_val) %This checks if the values are both scalar or not a number
+                x_vals(end+1) = char_val;
+                y_vals(end+1) = IQ_val;
+            end
+        end
+    end
+
+    % Plot the subjects in different colors
+    if ~isempty(x_vals)
+        h = plot(x_vals, y_vals,'o', 'MarkerEdgeColor','k', 'MarkerFaceColor', cmap(subjIdx,:), 'LineStyle', 'none');
+        legend_handles(end+1) = h;
+        legend_labels{end+1} = dataBase(subjIdx).subj;
+    end
 end
 
-% saving figure
-Saving_figures_eps = 'figuur_allTimepoints.eps';
-Path_to_saving_figures_eps = fullfile(myDataPath.figures, Saving_figures_eps);
-print('-vector','-depsc', Path_to_saving_figures_eps);
+    xlabel(char_name, 'Interpreter', 'none');
+    ylabel('IQ', 'Interpreter', 'none');
+    title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
+    grid on;
 
-Saving_figures_png = 'figuur_allTimepoints.png';
-Path_to_saving_figures_png = fullfile(myDataPath.figures, Saving_figures_png);
-saveas(gcf, Path_to_saving_figures_png);
+    %This makes sure if the subject is not included that it is also not included in the legend
+    if ~isempty(legend_handles)
+        legend(legend_handles, legend_labels, 'Interpreter', 'none', 'NumColumns', 2); 
+    end
+
+    hold off;
+
+% saving all figures seperate
+%as .eps
+safe_char_name = matlab.lang.makeValidName(char_name);
+eps_filename = fullfile(myDataPath.figures, ['figure_' safe_char_name '.eps']);
+print(gcf, '-depsc', '-vector', eps_filename);
+
+%as .png
+png_filename = fullfile(myDataPath.figures, ['figure_' safe_char_name '.png']);
+saveas(gcf, png_filename);
+
+%as .fig to reopen in MATLAB
+%fig_filename = fullfile(myDataPath.figures, ['figure_' safe_char_name '.fig']);
+%saveas(gcf, fig_filename);
+end
+
+% saving figures when using the subplot
+%Saving_figures_eps = 'figuur_allTimepoints.eps';
+%Path_to_saving_figures_eps = fullfile(myDataPath.figures, Saving_figures_eps);
+%print('-vector','-depsc', Path_to_saving_figures_eps);
+
+%Saving_figures_png = 'figuur_allTimepoints.png';
+%Path_to_saving_figures_png = fullfile(myDataPath.figures, Saving_figures_png);
+%saveas(gcf, ['plot_' char_name '.png'], Path_to_saving_figures_png);
