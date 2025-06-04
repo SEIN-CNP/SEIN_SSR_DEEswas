@@ -129,7 +129,7 @@ end
 
     xlabel(char_name, 'Interpreter', 'none');
     ylabel('IQ', 'Interpreter', 'none');
-    title(sprintf('R = %.3f, p = %.3f', RHO, PVAL));
+    title({['Spearman correlation: IQ - ' char_name]; sprintf('R = %.3f, p = %.3f', RHO, PVAL)}, 'Interpreter', 'none');
     grid on;
 
     %This makes sure if the subject is not included that it is also not included in the legend
