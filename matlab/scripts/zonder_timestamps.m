@@ -132,9 +132,9 @@ end
     title({['Spearman correlation: IQ - ' char_name]; sprintf('R = %.3f, p = %.3f', RHO, PVAL)}, 'Interpreter', 'none');
     grid on;
 
-    %This makes sure if the subject is not included that it is also not included in the legend
+    %This makes sure if the subject is not included, it is also not included in the legend
     if ~isempty(legend_handles)
-        legend(legend_handles, legend_labels, 'Interpreter', 'none', 'NumColumns', 2); 
+        legend(legend_handles, legend_labels, 'Interpreter', 'none', 'Location', 'bestoutside'); %place legend outside so it doesn't overlap with plotted data
     end
 
     hold off;
