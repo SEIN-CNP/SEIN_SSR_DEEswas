@@ -19,7 +19,7 @@ myDataPath = SSR_personalDataPath();
 clear matlabFolder RepoPath rootPath 
 
 subSelect = readtable(fullfile(myDataPath.proj_dirinput,'patientlist_SSRdeeSWAS.xlsx'),'VariableNamingRule','preserve');
-filename = fullfile(myDataPath.proj_dirinput,'patientlist_data.xlsx');
+filename = fullfile(myDataPath.proj_dirinput,'patientlist_data_final.xlsx');
 
 dataBase = struct();
 
@@ -128,8 +128,8 @@ end
 end
 
     xlabel(char_name, 'Interpreter', 'none');
-    ylabel('IQ', 'Interpreter', 'none');
-    title({['Spearman correlation: IQ - ' char_name]; sprintf('R = %.3f, p = %.3f', RHO, PVAL)}, 'Interpreter', 'none');
+    ylabel('TIQ', 'Interpreter', 'none');
+    title({['Spearman correlation: ' char_name ' - TIQ']; sprintf('R = %.3f, p = %.3f', RHO, PVAL)}, 'Interpreter', 'none');
     grid on;
 
     %This makes sure if the subject is not included, it is also not included in the legend
@@ -142,15 +142,15 @@ end
 % saving all figures seperate
 %as .eps
 safe_char_name = matlab.lang.makeValidName(char_name);
-eps_filename = fullfile(myDataPath.figures, ['figure_' safe_char_name '.eps']);
+eps_filename = fullfile(myDataPath.figures, ['figure_final_' safe_char_name '.eps']);
 print(gcf, '-depsc', '-vector', eps_filename);
 
 %as .png
-png_filename = fullfile(myDataPath.figures, ['figure_' safe_char_name '.png']);
+png_filename = fullfile(myDataPath.figures, ['figure_final_' safe_char_name '.png']);
 saveas(gcf, png_filename);
 
 %as .fig to reopen in MATLAB
-%fig_filename = fullfile(myDataPath.figures, ['figure_' safe_char_name '.fig']);
+%fig_filename = fullfile(myDataPath.figures, ['figure_final_' safe_char_name '.fig']);
 %saveas(gcf, fig_filename);
 end
 
