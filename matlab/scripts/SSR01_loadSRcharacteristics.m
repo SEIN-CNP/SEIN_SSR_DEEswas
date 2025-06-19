@@ -37,7 +37,6 @@ for nSubj = 1:size(subSelect,1)
 
    for nChar = 1:length(characteristics)
        name_characteristic = characteristics{nChar};
-
       for nTime = 1:length(timePoints)
           fieldname = matlab.lang.makeValidName([name_characteristic '_' timePoints{nTime}]);
           value = tmpCharacteristics{nChar, nTime + 1}; 
@@ -57,7 +56,6 @@ table_p = [];
 for t = 1:length(timePoints)
     time = timePoints{t};
     IQ_field = ['IQ_' time];
-
     IQ = [dataBase.(IQ_field)];
 
     % Gets all fieldnames from dataBase
